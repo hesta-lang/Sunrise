@@ -13,8 +13,20 @@ enum class TabSelectorStyle {
     TextOnly
 };
 
+enum class TabNavigationOrientation {
+    Horizontal,
+    Vertical
+};
+
+enum class TabBarSide {
+    Left,
+    Right
+};
+
 struct TabSelectorSettings {
     TabSelectorStyle style = TabSelectorStyle::TextOnly;
+    TabNavigationOrientation orientation = TabNavigationOrientation::Vertical;
+    TabBarSide side = TabBarSide::Left;
 
     float fontScale = 0.62f;
     float selectedScale = 1.13f;
