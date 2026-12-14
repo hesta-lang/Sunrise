@@ -42,7 +42,7 @@ FloatingButton* FloatingButton::get() {
 }
 
 bool FloatingButton::init() {
-    if (!CCMenu::init()) return false;
+    if (!CCLayer::init()) return false;
 
     this->setPosition({0.f, 0.f});
     this->setTouchEnabled(true);
@@ -77,7 +77,8 @@ void FloatingButton::buildVisual() {
 
     const auto size = m_background->getContentSize();
     const float scale = BUTTON_SIZE / std::max(size.width, size.height);
-    m_background->setScale(scale);
+    m_baseScale = scale;
+    m_background->setScale(m_baseScale);
     m_background->setAnchorPoint({0.5f, 0.5f});
     m_background->setOpacity(255);
     m_background->setColor({138, 101, 214});
@@ -161,10 +162,7 @@ void FloatingButton::ccTouchEnded(CCTouch*, CCEvent*) {
     if (m_background) {
         m_background->stopAllActions();
         m_background->runAction(CCEaseBackOut::create(
-            CCScaleTo::create(0.16f, BUTTON_SIZE / std::max(
-                m_background->getContentSize().width,
-                m_background->getContentSize().height
-            ))
+            CCScaleTo::create(0.16f, m_baseScale)
         ));
     }
 
