@@ -131,10 +131,10 @@ bool FloatingButton::ccTouchBegan(CCTouch* touch, CCEvent*) {
     m_trackingTouch = true;
     m_dragged = false;
     m_touchStart = point;
-    m_touchOffset = {
+    m_touchOffset = cocos2d::CCPoint(
         m_background->getPositionX() - point.x,
         m_background->getPositionY() - point.y
-    };
+    );
 
     m_background->stopAllActions();
     m_background->runAction(CCScaleTo::create(0.08f, m_background->getScale() * 0.94f));
