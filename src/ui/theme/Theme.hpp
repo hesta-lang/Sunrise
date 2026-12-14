@@ -20,14 +20,21 @@ enum class Appearance {
     Light
 };
 
+enum class SurfaceStyle {
+    LiquidGlass,
+    Normal
+};
+
 struct ThemeSettings {
     Color accent = Color::fromHex("#8A65D6");
     Appearance appearance = Appearance::Dark;
+    SurfaceStyle surfaceStyle = SurfaceStyle::LiquidGlass;
     // 0 = neutral surfaces, 1 = fully accent-tinted surfaces.
     float tintIntensity = 0.18f;
 };
 
 struct ThemePalette {
+    SurfaceStyle surfaceStyle = SurfaceStyle::LiquidGlass;
     Color accent;
     Color accentSoft;
     Color accentStrong;
