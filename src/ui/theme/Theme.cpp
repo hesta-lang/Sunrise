@@ -109,6 +109,7 @@ void Theme::rebuild() {
         : Color{1.f, 1.f, 1.f, 1.f};
     const float tint = clamp01(m_settings.tintIntensity);
 
+    m_palette.surfaceStyle = m_settings.surfaceStyle;
     m_palette.accent = m_settings.accent;
     m_palette.accent.a = 1.f;
     m_palette.accentSoft = mix(neutral, m_settings.accent, 0.22f + tint * 0.48f);
