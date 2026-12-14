@@ -11,7 +11,7 @@ int digit(char c) { if(c>='0'&&c<='9')return c-'0'; if(c>='a'&&c<='f')return c-'
 bool byte(std::string_view s,std::size_t i,float& v){int a=digit(s[i]),b=digit(s[i+1]);if(a<0||b<0)return false;v=float(a*16+b)/255.f;return true;}
 }
 Color Color::fromHex(std::string_view s,float alpha){if(!s.empty()&&s.front()=='#')s.remove_prefix(1);if(s.size()!=6&&s.size()!=8)return{.54f,.4f,.84f,clamp01(alpha)};Color c;if(!byte(s,0,c.r)||!byte(s,2,c.g)||!byte(s,4,c.b))return{.54f,.4f,.84f,clamp01(alpha)};c.a=clamp01(alpha);if(s.size()==8&&!byte(s,6,c.a))c.a=clamp01(alpha);return c;}
-std::uint32_t Color::toRGBA8()const{auto b=[](float v){return std::uint32_t(std::lround(clamp01(v)*255.f));};return(b(r)<<24)|(b(g)<<16)|(b(b)<<8)|b(a);}
+std::uint32_t Color::toRGBA8()const{auto channel=[](float v){return std::uint32_t(std::lround(clamp01(v)*255.f));};return(channel(r)<<24)|(channel(g)<<16)|(channel(this->b)<<8)|channel(a);}
 Theme::Theme(ThemeSettings s):m_settings(s){rebuild();}
 void Theme::setSettings(ThemeSettings s){s.tintIntensity=clamp01(s.tintIntensity);m_settings=s;rebuild();}
 const ThemeSettings& Theme::settings()const{return m_settings;}
