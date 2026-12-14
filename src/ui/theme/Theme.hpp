@@ -15,53 +15,34 @@ struct Color {
     [[nodiscard]] std::uint32_t toRGBA8() const;
 };
 
-enum class Appearance {
-    Dark,
-    Light
-};
-
-enum class SurfaceStyle {
-    LiquidGlass,
-    Normal
-};
+enum class Appearance { Dark, Light };
+enum class SurfaceStyle { LiquidGlass, Normal };
 
 struct ThemeSettings {
     Color accent = Color::fromHex("#8A65D6");
     Appearance appearance = Appearance::Dark;
     SurfaceStyle surfaceStyle = SurfaceStyle::LiquidGlass;
-    // 0 = neutral surfaces, 1 = fully accent-tinted surfaces.
     float tintIntensity = 0.18f;
 };
 
 struct ThemePalette {
-    SurfaceStyle surfaceStyle = SurfaceStyle::LiquidGlass;
-    Color accent;
-    Color accentSoft;
-    Color accentStrong;
-    Color background;
-    Color surface;
-    Color surfaceRaised;
-    Color surfaceTinted;
-    Color border;
-    Color text;
-    Color textMuted;
-    Color onAccent;
-    Color highlight;
-    Color pressed;
-    Color disabled;
+    Color accent, accentSoft, accentStrong;
+    Color background, surface, surfaceRaised, surfaceTinted;
+    Color border, text, textMuted, onAccent, highlight, pressed, disabled;
+    Color glassOverlay;
+    float surfaceOpacity = 1.f;
+    bool usesGlass = true;
 };
 
 class Theme {
 public:
     explicit Theme(ThemeSettings settings = {});
-
     void setSettings(ThemeSettings settings);
     [[nodiscard]] const ThemeSettings& settings() const;
     [[nodiscard]] const ThemePalette& palette() const;
 
 private:
     void rebuild();
-
     ThemeSettings m_settings;
     ThemePalette m_palette;
 };
