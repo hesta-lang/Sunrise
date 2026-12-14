@@ -1,6 +1,7 @@
 #include "FloatingButton.hpp"
 
 #include "../theme/Theme.hpp"
+#include "../panel/MainPanel.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -171,7 +172,7 @@ void FloatingButton::ccTouchEnded(CCTouch*, CCEvent*) {
     } else {
         // The launcher is intentionally only a launcher at this stage. The
         // panel action will be connected when MainPanel is implemented.
-        log::info("Sunrise floating launcher tapped.");
+        MainPanel::toggle();
     }
 }
 
