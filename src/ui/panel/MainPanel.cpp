@@ -43,6 +43,7 @@ bool MainPanel::init() {
     if (!m_background) return false;
     m_background->setPosition({0,0});
     addChild(m_background);
+    m_background->setOpacity(static_cast<GLubyte>(p.surfaceOpacity*255.f));
     m_background->setTag(9001);
 
     m_content = CCLayer::create();
@@ -75,7 +76,7 @@ void MainPanel::applySettings() {
     if (m_layout) m_layout->setCategorySide(m_settings.categorySide);
     Theme theme(m_settings.makeThemeSettings());
     auto const& p=theme.palette();
-    if (m_background) { m_background->setColor({static_cast<GLubyte>(p.surface.r*255),static_cast<GLubyte>(p.surface.g*255),static_cast<GLubyte>(p.surface.b*255)}); m_background->setOpacity(static_cast<GLubyte>(p.surface.a*255)); }
+    if (m_background) { m_background->setColor({static_cast<GLubyte>(p.surface.r*255),static_cast<GLubyte>(p.surface.g*255),static_cast<GLubyte>(p.surface.b*255)}); m_background->setOpacity(static_cast<GLubyte>(p.surfaceOpacity*255.f)); }
     rebuildPage();
 }
 void MainPanel::rebuildPage() {
