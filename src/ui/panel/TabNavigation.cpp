@@ -129,24 +129,26 @@ void TabNavigation::layoutItems(bool animated) {
         return;
     }
 
+    std::vector<float> visualWidths(m_items.size(), 0.f);
+    std::vector<float> horizontalPaddings(m_items.size(), 0.f);
     float totalWidth = 0.f;
+
     for (std::size_t i = 0; i < m_items.size(); ++i) {
-        const auto& item = m_items[i];
-        const float selectedExtra = i == m_selectedIndex
-            ? item.naturalWidth * (m_settings.selectedScale - 1.f)
+        const bool selected = i == m_selectedIndex;
+        const float scale = selected ? m_settings.selectedScale : 1.f;
+        visualWidths[i] = m_items[i].naturalWidth * scale;
+        horizontalPaddings[i] = m_settings.style == TabSelectorStyle::VanillaButtons
+            ? m_settings.buttonHorizontalPadding
             : 0.f;
-        totalWidth += item.naturalWidth + selectedExtra;
-
-        if (m_settings.style == TabSelectorStyle::VanillaButtons) {
-            totalWidth += m_settings.buttonHorizontalPadding * 2.f;
-        }
-
-        if (i + 1 < m_items.size()) totalWidth += m_settings.itemSpacing;
+        totalWidth += visualWidths[i] + horizontalPaddings[i] * 2.f;
     }
 
-    // The selected item opens a little breathing room on both sides.
-    if (m_settings.style == TabSelectorStyle::TextOnly && m_items.size() > 1) {
-        totalWidth += m_settings.selectedSeparation * 2.f;
+    for (std::size_t i = 0; i + 1 < m_items.size(); ++i) {
+        totalWidth += m_settings.itemSpacing;
+        if (m_settings.style == TabSelectorStyle::TextOnly
+            && (i == m_selectedIndex || i + 1 == m_selectedIndex)) {
+            totalWidth += m_settings.selectedSeparation;
+        }
     }
 
     const float height = ITEM_HEIGHT + m_settings.buttonVerticalPadding * 2.f;
@@ -155,20 +157,8 @@ void TabNavigation::layoutItems(bool animated) {
     float cursor = 0.f;
     for (std::size_t i = 0; i < m_items.size(); ++i) {
         auto& item = m_items[i];
-        const float selectedScale = i == m_selectedIndex
-            ? m_settings.selectedScale
-            : 1.f;
-        const float visualWidth = item.naturalWidth * selectedScale;
-        const float buttonPadding = m_settings.style == TabSelectorStyle::VanillaButtons
-            ? m_settings.buttonHorizontalPadding
-            : 0.f;
-
-        if (m_settings.style == TabSelectorStyle::TextOnly
-            && m_items.size() > 1 && i != m_selectedIndex) {
-            cursor += (i < m_selectedIndex ? -1.f : 1.f)
-                * m_settings.selectedSeparation;
-        }
-
+        const float visualWidth = visualWidths[i];
+        const float buttonPadding = horizontalPaddings[i];
         const float centerX = cursor + buttonPadding + visualWidth * 0.5f;
         const CCPoint target{centerX, height * 0.5f};
 
@@ -200,7 +190,13 @@ void TabNavigation::layoutItems(bool animated) {
         }
 
         cursor += visualWidth + buttonPadding * 2.f;
-        if (i + 1 < m_items.size()) cursor += m_settings.itemSpacing;
+        if (i + 1 < m_items.size()) {
+            cursor += m_settings.itemSpacing;
+            if (m_settings.style == TabSelectorStyle::TextOnly
+                && (i == m_selectedIndex || i + 1 == m_selectedIndex)) {
+                cursor += m_settings.selectedSeparation;
+            }
+        }
     }
 
     for (std::size_t i = 0; i < m_items.size(); ++i) {
