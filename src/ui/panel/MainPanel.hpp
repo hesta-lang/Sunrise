@@ -19,6 +19,7 @@ private:
     void selectPage(std::size_t);
     void rebuildPage();
     void applySettings();
+    cocos2d::CCLayerColor* m_background = nullptr;
     cocos2d::CCLayer* m_content = nullptr;
     CategoryPanelLayout* m_layout = nullptr;
     cocos2d::CCLabelBMFont* m_title = nullptr;
