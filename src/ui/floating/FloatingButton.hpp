@@ -4,7 +4,7 @@
 
 namespace sunrise::ui {
 
-class FloatingButton final : public cocos2d::CCMenu {
+class FloatingButton final : public cocos2d::CCLayer {
 public:
     static FloatingButton* create();
     static FloatingButton* get();
@@ -36,6 +36,7 @@ private:
     bool m_trackingTouch = false;
     bool m_dragged = false;
     bool m_positionLoaded = false;
+    float m_baseScale = 1.f;
 };
 
 } // namespace sunrise::ui
