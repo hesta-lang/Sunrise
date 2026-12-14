@@ -39,10 +39,11 @@ bool MainPanel::init() {
 
     Theme theme(m_settings.makeThemeSettings());
     auto const& p = theme.palette();
-    auto bg = CCLayerColor::create(rgba(p.surface), static_cast<float>(w), static_cast<float>(h));
-    if (!bg) return false;
-    bg->setPosition({0,0});
-    addChild(bg);
+    m_background = CCLayerColor::create(rgba(p.surface), static_cast<float>(w), static_cast<float>(h));
+    if (!m_background) return false;
+    m_background->setPosition({0,0});
+    addChild(m_background);
+    m_background->setTag(9001);
 
     m_content = CCLayer::create();
     if (!m_content) return false;
@@ -74,7 +75,7 @@ void MainPanel::applySettings() {
     if (m_layout) m_layout->setCategorySide(m_settings.categorySide);
     Theme theme(m_settings.makeThemeSettings());
     auto const& p=theme.palette();
-    if (auto bg=typeinfo_cast<CCLayerColor*>(getChildByTag(9001))) bg->setColor({static_cast<GLubyte>(p.surface.r*255),static_cast<GLubyte>(p.surface.g*255),static_cast<GLubyte>(p.surface.b*255)});
+    if (m_background) { m_background->setColor({static_cast<GLubyte>(p.surface.r*255),static_cast<GLubyte>(p.surface.g*255),static_cast<GLubyte>(p.surface.b*255)}); m_background->setOpacity(static_cast<GLubyte>(p.surface.a*255)); }
     rebuildPage();
 }
 void MainPanel::rebuildPage() {
@@ -114,7 +115,7 @@ void MainPanel::ccTouchEnded(CCTouch* touch,CCEvent*) {
     if (!m_touchStartedInside) return;
     m_touchStartedInside=false;
     if (m_page!=2 || !m_content) return;
-    auto p=m_content->convertToNodeSpace(m_layout->convertToNodeSpace(convertToNodeSpace(touch->getLocation())));
+    auto p=m_content->convertToNodeSpace(touch->getLocation());
     const float h=m_content->getContentSize().height;
     if (p.y>h-112.f && p.y<h-55.f) {
         m_settings.surfaceStyle=m_settings.surfaceStyle==SurfaceStyle::LiquidGlass?SurfaceStyle::Normal:SurfaceStyle::LiquidGlass;
@@ -126,6 +127,6 @@ void MainPanel::ccTouchEnded(CCTouch* touch,CCEvent*) {
 }
 void MainPanel::ccTouchCancelled(CCTouch*,CCEvent*) { m_touchStartedInside=false; }
 void MainPanel::registerWithTouchDispatcher() {
-    CCDirector::sharedDirector()->getTouchDispatcher()->addTargetedDelegate(this,-900,true);
+    CCDirector::sharedDirector()->getTouchDispatcher()->addTargetedDelegate(this,-400,true);
 }
 }
