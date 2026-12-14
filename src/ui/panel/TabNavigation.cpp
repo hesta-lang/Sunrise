@@ -1,0 +1,288 @@
+#include "TabNavigation.hpp"
+
+#include <algorithm>
+#include <cmath>
+
+using namespace geode::prelude;
+
+namespace sunrise::ui {
+namespace {
+
+constexpr float ITEM_HEIGHT = 38.f;
+constexpr float HIT_PADDING = 7.f;
+
+float clampValue(float value, float low, float high) {
+    return std::clamp(value, low, high);
+}
+
+} // namespace
+
+TabNavigation* TabNavigation::create(
+    std::vector<std::string> tabs,
+    TabSelectorSettings settings
+) {
+    auto ret = new TabNavigation();
+    if (ret->init(std::move(tabs), settings)) {
+        ret->autorelease();
+        return ret;
+    }
+    delete ret;
+    return nullptr;
+}
+
+bool TabNavigation::init(
+    std::vector<std::string> tabs,
+    TabSelectorSettings settings
+) {
+    if (!CCLayer::init()) return false;
+
+    m_tabs = std::move(tabs);
+    m_settings = settings;
+    normalizeSettings();
+
+    setTouchEnabled(true);
+    rebuildItems();
+    return true;
+}
+
+void TabNavigation::setTabs(std::vector<std::string> tabs) {
+    m_tabs = std::move(tabs);
+    m_selectedIndex = m_tabs.empty()
+        ? 0
+        : std::min(m_selectedIndex, m_tabs.size() - 1);
+    rebuildItems();
+}
+
+void TabNavigation::setSelectedIndex(std::size_t index, bool animated) {
+    if (m_tabs.empty()) return;
+
+    index = std::min(index, m_tabs.size() - 1);
+    if (index == m_selectedIndex) return;
+
+    m_selectedIndex = index;
+    layoutItems(animated);
+
+    if (onTabSelected) onTabSelected(m_selectedIndex);
+}
+
+void TabNavigation::setSettings(TabSelectorSettings settings, bool animated) {
+    m_settings = settings;
+    normalizeSettings();
+    rebuildItems();
+    layoutItems(animated);
+}
+
+std::size_t TabNavigation::getSelectedIndex() const {
+    return m_selectedIndex;
+}
+
+const TabSelectorSettings& TabNavigation::getSettings() const {
+    return m_settings;
+}
+
+void TabNavigation::normalizeSettings() {
+    m_settings.fontScale = clampValue(m_settings.fontScale, 0.35f, 1.5f);
+    m_settings.selectedScale = clampValue(m_settings.selectedScale, 1.0f, 1.5f);
+    m_settings.selectedOpacity = clampValue(m_settings.selectedOpacity, 0.65f, 1.0f);
+    m_settings.inactiveOpacity = clampValue(m_settings.inactiveOpacity, 0.12f, 0.85f);
+    m_settings.itemSpacing = clampValue(m_settings.itemSpacing, 4.f, 64.f);
+    m_settings.selectedSeparation = clampValue(m_settings.selectedSeparation, 0.f, 48.f);
+    m_settings.animationDuration = clampValue(m_settings.animationDuration, 0.05f, 0.8f);
+    m_settings.buttonHorizontalPadding = clampValue(m_settings.buttonHorizontalPadding, 4.f, 32.f);
+    m_settings.buttonVerticalPadding = clampValue(m_settings.buttonVerticalPadding, 2.f, 20.f);
+}
+
+void TabNavigation::rebuildItems() {
+    removeAllChildrenWithCleanup(true);
+    m_items.clear();
+    m_items.reserve(m_tabs.size());
+
+    for (const auto& name : m_tabs) {
+        TabItem item;
+
+        if (m_settings.style == TabSelectorStyle::VanillaButtons) {
+            item.background = CCSprite::create("square02_001.png");
+            if (item.background) {
+                item.background->setAnchorPoint({0.5f, 0.5f});
+                item.background->setOpacity(0);
+                addChild(item.background, 0);
+            }
+        }
+
+        item.label = CCLabelBMFont::create(name.c_str(), "bigFont.fnt");
+        if (!item.label) continue;
+
+        item.label->setAnchorPoint({0.5f, 0.5f});
+        item.label->setScale(m_settings.fontScale);
+        addChild(item.label, 1);
+
+        item.naturalWidth = item.label->getContentSize().width * m_settings.fontScale;
+        m_items.push_back(item);
+    }
+
+    layoutItems(false);
+}
+
+void TabNavigation::layoutItems(bool animated) {
+    if (m_items.empty()) {
+        setContentSize({0.f, ITEM_HEIGHT});
+        return;
+    }
+
+    float totalWidth = 0.f;
+    for (std::size_t i = 0; i < m_items.size(); ++i) {
+        const auto& item = m_items[i];
+        const float selectedExtra = i == m_selectedIndex
+            ? item.naturalWidth * (m_settings.selectedScale - 1.f)
+            : 0.f;
+        totalWidth += item.naturalWidth + selectedExtra;
+
+        if (m_settings.style == TabSelectorStyle::VanillaButtons) {
+            totalWidth += m_settings.buttonHorizontalPadding * 2.f;
+        }
+
+        if (i + 1 < m_items.size()) totalWidth += m_settings.itemSpacing;
+    }
+
+    // The selected item opens a little breathing room on both sides.
+    if (m_settings.style == TabSelectorStyle::TextOnly && m_items.size() > 1) {
+        totalWidth += m_settings.selectedSeparation * 2.f;
+    }
+
+    const float height = ITEM_HEIGHT + m_settings.buttonVerticalPadding * 2.f;
+    setContentSize({totalWidth, height});
+
+    float cursor = 0.f;
+    for (std::size_t i = 0; i < m_items.size(); ++i) {
+        auto& item = m_items[i];
+        const float selectedScale = i == m_selectedIndex
+            ? m_settings.selectedScale
+            : 1.f;
+        const float visualWidth = item.naturalWidth * selectedScale;
+        const float buttonPadding = m_settings.style == TabSelectorStyle::VanillaButtons
+            ? m_settings.buttonHorizontalPadding
+            : 0.f;
+
+        if (m_settings.style == TabSelectorStyle::TextOnly
+            && m_items.size() > 1 && i != m_selectedIndex) {
+            cursor += (i < m_selectedIndex ? -1.f : 1.f)
+                * m_settings.selectedSeparation;
+        }
+
+        const float centerX = cursor + buttonPadding + visualWidth * 0.5f;
+        const CCPoint target{centerX, height * 0.5f};
+
+        auto moveNode = [animated, this](CCNode* node, CCPoint position) {
+            if (!node) return;
+            node->stopAllActions();
+            if (animated) {
+                node->runAction(CCEaseSineOut::create(
+                    CCMoveTo::create(m_settings.animationDuration, position)
+                ));
+            } else {
+                node->setPosition(position);
+            }
+        };
+
+        moveNode(item.label, target);
+
+        if (item.background) {
+            const float bgWidth = item.naturalWidth
+                + m_settings.buttonHorizontalPadding * 2.f;
+            const float bgHeight = ITEM_HEIGHT
+                + m_settings.buttonVerticalPadding * 2.f;
+            const auto textureSize = item.background->getContentSize();
+            if (textureSize.width > 0.f && textureSize.height > 0.f) {
+                item.background->setScaleX(bgWidth / textureSize.width);
+                item.background->setScaleY(bgHeight / textureSize.height);
+            }
+            moveNode(item.background, target);
+        }
+
+        cursor += visualWidth + buttonPadding * 2.f;
+        if (i + 1 < m_items.size()) cursor += m_settings.itemSpacing;
+    }
+
+    for (std::size_t i = 0; i < m_items.size(); ++i) {
+        applyItemState(i, animated);
+    }
+}
+
+void TabNavigation::applyItemState(std::size_t index, bool animated) {
+    if (index >= m_items.size()) return;
+
+    auto& item = m_items[index];
+    const bool selected = index == m_selectedIndex;
+    const float targetScale = m_settings.fontScale
+        * (selected ? m_settings.selectedScale : 1.f);
+    const GLubyte targetOpacity = static_cast<GLubyte>(std::lround(
+        255.f * (selected ? m_settings.selectedOpacity : m_settings.inactiveOpacity)
+    ));
+
+    if (item.label) {
+        item.label->stopActionByTag(4101);
+        if (animated) {
+            auto scale = CCScaleTo::create(m_settings.animationDuration, targetScale);
+            scale->setTag(4101);
+            item.label->runAction(scale);
+            item.label->runAction(CCFadeTo::create(m_settings.animationDuration, targetOpacity));
+        } else {
+            item.label->setScale(targetScale);
+            item.label->setOpacity(targetOpacity);
+        }
+    }
+
+    if (item.background) {
+        const GLubyte bgOpacity = selected ? 190 : 72;
+        if (animated) {
+            item.background->runAction(CCFadeTo::create(m_settings.animationDuration, bgOpacity));
+        } else {
+            item.background->setOpacity(bgOpacity);
+        }
+        item.background->setColor(selected
+            ? ccColor3B{138, 101, 214}
+            : ccColor3B{110, 110, 118});
+    }
+}
+
+int TabNavigation::hitTest(CCPoint point) const {
+    for (std::size_t i = 0; i < m_items.size(); ++i) {
+        const auto& item = m_items[i];
+        if (!item.label) continue;
+        auto bounds = item.label->boundingBox();
+        bounds.origin.x -= HIT_PADDING;
+        bounds.origin.y -= HIT_PADDING;
+        bounds.size.width += HIT_PADDING * 2.f;
+        bounds.size.height += HIT_PADDING * 2.f;
+        if (bounds.containsPoint(point)) return static_cast<int>(i);
+    }
+    return -1;
+}
+
+bool TabNavigation::ccTouchBegan(CCTouch* touch, CCEvent*) {
+    m_touchedIndex = hitTest(convertToNodeSpace(touch->getLocation()));
+    return m_touchedIndex >= 0;
+}
+
+void TabNavigation::ccTouchMoved(CCTouch*, CCEvent*) {}
+
+void TabNavigation::ccTouchEnded(CCTouch* touch, CCEvent*) {
+    if (m_touchedIndex < 0) return;
+    const int released = hitTest(convertToNodeSpace(touch->getLocation()));
+    const int touched = m_touchedIndex;
+    m_touchedIndex = -1;
+
+    if (released == touched) {
+        setSelectedIndex(static_cast<std::size_t>(touched), true);
+    }
+}
+
+void TabNavigation::ccTouchCancelled(CCTouch*, CCEvent*) {
+    m_touchedIndex = -1;
+}
+
+void TabNavigation::registerWithTouchDispatcher() {
+    CCDirector::sharedDirector()->getTouchDispatcher()->addTargetedDelegate(this, -500, true);
+}
+
+} // namespace sunrise::ui
