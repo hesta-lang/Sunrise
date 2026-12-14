@@ -217,11 +217,18 @@ void TabNavigation::applyItemState(std::size_t index, bool animated) {
 
     if (item.label) {
         item.label->stopActionByTag(4101);
+        item.label->stopActionByTag(4102);
         if (animated) {
-            auto scale = CCScaleTo::create(m_settings.animationDuration, targetScale);
+            auto scale = CCEaseSineOut::create(
+                CCScaleTo::create(m_settings.animationDuration, targetScale)
+            );
             scale->setTag(4101);
+            auto fade = CCEaseSineOut::create(
+                CCFadeTo::create(m_settings.animationDuration, targetOpacity)
+            );
+            fade->setTag(4102);
             item.label->runAction(scale);
-            item.label->runAction(CCFadeTo::create(m_settings.animationDuration, targetOpacity));
+            item.label->runAction(fade);
         } else {
             item.label->setScale(targetScale);
             item.label->setOpacity(targetOpacity);
@@ -230,8 +237,13 @@ void TabNavigation::applyItemState(std::size_t index, bool animated) {
 
     if (item.background) {
         const GLubyte bgOpacity = selected ? 190 : 72;
+        item.background->stopActionByTag(4201);
         if (animated) {
-            item.background->runAction(CCFadeTo::create(m_settings.animationDuration, bgOpacity));
+            auto fade = CCEaseSineOut::create(
+                CCFadeTo::create(m_settings.animationDuration, bgOpacity)
+            );
+            fade->setTag(4201);
+            item.background->runAction(fade);
         } else {
             item.background->setOpacity(bgOpacity);
         }
