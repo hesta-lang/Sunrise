@@ -24,9 +24,9 @@ private:
     cocos2d::CCLayer* m_content = nullptr;
     CategoryPanelLayout* m_layout = nullptr;
     cocos2d::CCLabelTTF* m_title = nullptr;
-    cocos2d::CCLabelBMFont* m_description = nullptr;
-    cocos2d::CCLabelBMFont* m_styleControl = nullptr;
-    cocos2d::CCLabelBMFont* m_sideControl = nullptr;
+    cocos2d::CCLabelTTF* m_description = nullptr;
+    cocos2d::CCLabelTTF* m_styleControl = nullptr;
+    cocos2d::CCLabelTTF* m_sideControl = nullptr;
     UISettings m_settings;
     std::size_t m_page = 0;
     bool m_touchStartedInside = false;
