@@ -30,7 +30,7 @@ private:
     float hitRadius() const;
 
     cocos2d::CCSprite* m_background = nullptr;
-    cocos2d::CCLabelBMFont* m_symbol = nullptr;
+    cocos2d::CCLabelTTF* m_symbol = nullptr;
     cocos2d::CCPoint m_touchOffset{};
     cocos2d::CCPoint m_touchStart{};
     bool m_trackingTouch = false;
