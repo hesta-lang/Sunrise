@@ -96,10 +96,9 @@ void MainPanel::rebuildPage() {
     if (!m_content) return;
     m_content->removeAllChildrenWithCleanup(true);
     const auto size=m_content->getContentSize();
-    const float width=std::max(120.f,size.width);
     auto addLabel=[&](const char* text,float y,float scale=0.58f) {
         auto label=CCLabelTTF::create(text, UI_FONT_FAMILY, 22.f);
-        if (!label) return static_cast<CCLabelBMFont*>(nullptr);
+        if (!label) return static_cast<CCLabelTTF*>(nullptr);
         label->setAnchorPoint({0,0.5f}); label->setScale(scale);
         label->setColor({245,245,250}); label->setPosition({8.f,y}); m_content->addChild(label);
         return label;
