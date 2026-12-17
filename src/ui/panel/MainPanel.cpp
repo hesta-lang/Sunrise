@@ -1,5 +1,6 @@
 #include "MainPanel.hpp"
 #include "../theme/Theme.hpp"
+#include "../Typography.hpp"
 #include <algorithm>
 
 using namespace geode::prelude;
@@ -39,11 +40,23 @@ bool MainPanel::init() {
 
     Theme theme(m_settings.makeThemeSettings());
     auto const& p = theme.palette();
-    m_background = CCLayerColor::create(rgba(p.surface), static_cast<float>(w), static_cast<float>(h));
+    auto stencil = CCSprite::create("square02_001.png");
+    if (!stencil) return false;
+    const auto stencilSize = stencil->getContentSize();
+    if (stencilSize.width <= 0.f || stencilSize.height <= 0.f) return false;
+    stencil->setPosition({w * .5f, h * .5f});
+    stencil->setScaleX(w / stencilSize.width);
+    stencil->setScaleY(h / stencilSize.height);
+    m_background = CCClippingNode::create(stencil);
     if (!m_background) return false;
+    m_background->setAlphaThreshold(.05f);
+    m_background->setContentSize({w,h});
     m_background->setPosition({0,0});
+    m_surface = CCLayerColor::create(rgba(p.surface), w, h);
+    if (!m_surface) return false;
+    m_surface->setOpacity(static_cast<GLubyte>(p.surfaceOpacity*255.f));
+    m_background->addChild(m_surface);
     addChild(m_background);
-    m_background->setOpacity(static_cast<GLubyte>(p.surfaceOpacity*255.f));
     m_background->setTag(9001);
 
     m_content = CCLayer::create();
@@ -60,10 +73,10 @@ bool MainPanel::init() {
     addChild(m_layout,2);
     nav->onTabSelected = [this](std::size_t index){ selectPage(index); };
 
-    m_title = CCLabelBMFont::create("SUNRISE","bigFont.fnt");
-    m_description = CCLabelBMFont::create("A modular Geometry Dash menu","bigFont.fnt");
-    m_styleControl = CCLabelBMFont::create("Surface: Liquid Glass","bigFont.fnt");
-    m_sideControl = CCLabelBMFont::create("Category position: Left","bigFont.fnt");
+    m_title = CCLabelTTF::create("SUNRISE", UI_FONT_FAMILY, 28.f);
+    m_description = CCLabelTTF::create("A modular Geometry Dash menu", UI_FONT_FAMILY, 18.f);
+    m_styleControl = CCLabelTTF::create("Surface: Liquid Glass", UI_FONT_FAMILY, 18.f);
+    m_sideControl = CCLabelTTF::create("Category position: Left", UI_FONT_FAMILY, 18.f);
     if (!m_title || !m_description || !m_styleControl || !m_sideControl) return false;
     m_title->setAnchorPoint({0,1}); m_title->setScale(.72f); m_title->setColor({255,255,255});
     m_title->setPosition({12.f,h-18.f}); addChild(m_title,3);
@@ -76,7 +89,7 @@ void MainPanel::applySettings() {
     if (m_layout) m_layout->setCategorySide(m_settings.categorySide);
     Theme theme(m_settings.makeThemeSettings());
     auto const& p=theme.palette();
-    if (m_background) { m_background->setColor({static_cast<GLubyte>(p.surface.r*255),static_cast<GLubyte>(p.surface.g*255),static_cast<GLubyte>(p.surface.b*255)}); m_background->setOpacity(static_cast<GLubyte>(p.surfaceOpacity*255.f)); }
+    if (m_surface) { m_surface->setColor({static_cast<GLubyte>(p.surface.r*255),static_cast<GLubyte>(p.surface.g*255),static_cast<GLubyte>(p.surface.b*255)}); m_surface->setOpacity(static_cast<GLubyte>(p.surfaceOpacity*255.f)); }
     rebuildPage();
 }
 void MainPanel::rebuildPage() {
@@ -85,7 +98,7 @@ void MainPanel::rebuildPage() {
     const auto size=m_content->getContentSize();
     const float width=std::max(120.f,size.width);
     auto addLabel=[&](const char* text,float y,float scale=0.58f) {
-        auto label=CCLabelBMFont::create(text,"bigFont.fnt");
+        auto label=CCLabelTTF::create(text, UI_FONT_FAMILY, 22.f);
         if (!label) return static_cast<CCLabelBMFont*>(nullptr);
         label->setAnchorPoint({0,0.5f}); label->setScale(scale);
         label->setColor({245,245,250}); label->setPosition({8.f,y}); m_content->addChild(label);
