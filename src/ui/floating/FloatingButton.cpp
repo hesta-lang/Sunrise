@@ -1,6 +1,7 @@
 #include "FloatingButton.hpp"
 
 #include "../theme/Theme.hpp"
+#include "../Typography.hpp"
 #include "../panel/MainPanel.hpp"
 
 #include <algorithm>
@@ -86,7 +87,7 @@ void FloatingButton::buildVisual() {
     this->addChild(m_background, 0);
 
     // Use the game's bundled bitmap font to avoid external font dependencies.
-    m_symbol = CCLabelBMFont::create("S", "bigFont.fnt");
+    m_symbol = CCLabelTTF::create("S", UI_FONT_FAMILY, 28.f);
     if (m_symbol) {
         m_symbol->setScale(0.72f);
         m_symbol->setPosition({0.f, 1.f});
