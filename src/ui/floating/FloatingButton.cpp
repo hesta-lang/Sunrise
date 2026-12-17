@@ -86,7 +86,7 @@ void FloatingButton::buildVisual() {
     m_background->setColor({138, 101, 214});
     this->addChild(m_background, 0);
 
-    // Use the game's bundled bitmap font to avoid external font dependencies.
+    // Use the same clean system typography as the main panel and category labels.
     m_symbol = CCLabelTTF::create("S", UI_FONT_FAMILY, 28.f);
     if (m_symbol) {
         m_symbol->setScale(0.72f);
