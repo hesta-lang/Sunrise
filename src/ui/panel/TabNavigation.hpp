@@ -29,7 +29,7 @@ protected:
  void registerWithTouchDispatcher()override;
  ~TabNavigation()override=default;
 private:
- struct TabItem{cocos2d::CCSprite* background=nullptr;cocos2d::CCLabelBMFont* label=nullptr;float naturalWidth=0.f;};
+ struct TabItem{cocos2d::CCSprite* background=nullptr;cocos2d::CCLabelTTF* label=nullptr;float naturalWidth=0.f;};
  void rebuildItems();void layoutItems(bool animated);void applyItemState(std::size_t,bool);void normalizeSettings();int hitTest(cocos2d::CCPoint)const;
  std::vector<std::string>m_tabs;std::vector<TabItem>m_items;TabSelectorSettings m_settings;std::size_t m_selectedIndex=0;int m_touchedIndex=-1;
 };
